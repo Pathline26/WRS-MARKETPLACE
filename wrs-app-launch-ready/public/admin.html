@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>WRS Admin Portal</title>
+<link rel="icon" href="/assets/wrs-logo.png">
+<style>
+:root{--green:#36a014;--dark:#063f22;--soft:#eef8ea;--bg:#f6f8f5;--line:#e4ebe1;--text:#101510;--muted:#667066;--red:#d94b4b;--orange:#f2a32a;--shadow:0 10px 28px rgba(6,63,34,.08)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--text)}
+.app{display:grid;grid-template-columns:280px 1fr;min-height:100vh}.side{background:#fff;border-right:1px solid var(--line);padding:22px;position:sticky;top:0;height:100vh}.logo{width:230px;max-width:100%;margin-bottom:22px}
+.nav button{width:100%;height:48px;border:0;background:#fff;border-radius:12px;text-align:left;padding:0 14px;margin:4px 0;font-weight:800;color:#223022;cursor:pointer}.nav button.active,.nav button:hover{background:var(--soft);color:var(--dark)}
+.main{padding:24px 28px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}.top h1{margin:0;color:var(--dark);font-size:32px}.login{display:flex;gap:8px}.login input{height:42px;border:1px solid var(--line);border-radius:10px;padding:0 12px}.btn{border:0;border-radius:10px;padding:11px 14px;font-weight:900;cursor:pointer}.btn-green{background:var(--green);color:#fff}.btn-dark{background:var(--dark);color:#fff}.btn-red{background:var(--red);color:#fff}.btn-light{background:#fff;border:1px solid var(--line);color:var(--dark)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow)}.stat small{display:block;color:var(--muted);font-weight:900;text-transform:uppercase;font-size:11px}.stat strong{font-size:30px;color:var(--dark)}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow);margin-bottom:16px}.panel h2{margin:0 0 12px;color:var(--dark)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}.item{border:1px solid var(--line);border-radius:14px;padding:14px;background:#fff}.item h3{margin:0 0 6px}.meta{color:var(--muted);font-size:13px;line-height:1.45}.price{font-size:22px;color:var(--green);font-weight:950}.status{display:inline-block;border-radius:999px;padding:5px 9px;font-size:11px;font-weight:900;background:#e7f5df;color:var(--green)}.status.warn{background:#fff5dc;color:#9b6100}.status.red{background:#ffecec;color:var(--red)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}pre{white-space:pre-wrap;background:#f5f5f5;border-radius:10px;padding:10px;font-size:11px;max-height:220px;overflow:auto}.screen{display:none}.screen.active{display:block}
+.search{width:100%;height:42px;border:1px solid var(--line);border-radius:10px;padding:0 12px;margin-bottom:12px}
+@media(max-width:900px){.app{display:block}.side{position:relative;height:auto}.main{padding:16px}.stats{grid-template-columns:1fr 1fr}.top{display:block}.login{margin-top:10px}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <img class="logo" src="/assets/wrs-logo.png" alt="WRS">
+    <div class="nav">
+      <button class="active" onclick="show('dashboard')">Dashboard</button>
+      <button onclick="show('collectorApprovals')">Collector Approvals</button>
+      <button onclick="show('accounts')">Accounts</button>
+      <button onclick="show('bookings')">Bookings</button>
+      <button onclick="show('allJobs')">All Jobs Ever Done</button>
+      <button onclick="show('payouts')">Payouts</button>
+      <button onclick="show('priceReviews')">Price Reviews</button>
+      <button onclick="show('listings')">Listings</button>
+      
+      <button onclick="show('refunds')">Refunds</button>
+      <button onclick="show('disputes')">Disputes</button>
+      <button onclick="show('cancellations')">Cancellations</button>
+      <button onclick="show('reassignments')">Reassign Jobs</button>
+      <button onclick="show('restrictions')">Restrictions</button>
+      <button onclick="show('expiry')">Document Expiry</button>
+      <button onclick="show('exports')">Exports</button>
+      <button onclick="show('audit')">Audit Log</button>
+      
+      <button onclick="show('serviceAreas')">Service Areas</button>
+      <button onclick="show('revenue')">Revenue</button>
+      <button onclick="show('manualBooking')">Manual Booking</button>
+      <button onclick="show('wtnAlerts')">WTN Alerts</button>
+      <button onclick="show('commission')">Commission</button>
+      <button onclick="show('minBids')">Minimum Bids</button>
+      <button onclick="show('riskFlags')">Risk Flags</button>
+      <button onclick="show('performance')">Performance</button>
+      <button onclick="show('jobNotes')">Job Notes</button>
+      
+      <button onclick="show('staffAccess')">Staff Access</button>
+      <button onclick="show('systemSettings')">System Settings</button>
+      <button onclick="show('alertsSla')">Alerts & SLA</button>
+      <button onclick="show('fraud')">Fraud Checks</button>
+      <button onclick="show('reviews')">Reviews</button>
+      <button onclick="show('backups')">Backups</button>
+      <button onclick="show('raw')">Raw Data</button>
+    </div>
+  </aside>
+  <main class="main">
+    <div class="top">
+      <h1>Admin Portal</h1>
+      <div class="login">
+        <input id="adminKey" placeholder="Admin key">
+        <button class="btn btn-green" onclick="loadAdmin()">Load Data</button>
+      </div>
+    </div>
+
+    <section id="dashboard" class="screen active">
+      <div class="stats">
+        <div class="stat"><small>Total bookings</small><strong id="statBookings">0</strong></div>
+        <div class="stat"><small>Awaiting payout</small><strong id="statAwaiting">0</strong></div>
+        <div class="stat"><small>Pending collectors</small><strong id="statCollectors">0</strong></div>
+        <div class="stat"><small>Open listings</small><strong id="statListings">0</strong></div>
+      </div>
+      <div class="panel"><h2>Quick Actions</h2><div class="actions"><button class="btn btn-dark" onclick="show('collectorApprovals')">Review Collectors</button><button class="btn btn-dark" onclick="show('payouts')">Pay Collectors</button><button class="btn btn-dark" onclick="show('priceReviews')">Review Price Changes</button></div></div>
+      <div class="panel"><h2>Recent Activity</h2><div id="recentActivity"></div></div>
+    </section>
+
+    <section id="collectorApprovals" class="screen">
+      <div class="panel"><h2>Collector Approvals</h2><div class="actions"><button class="btn btn-light" onclick="collectorFilter='all';renderCollectors()">All</button><button class="btn btn-light" onclick="collectorFilter='approved';renderCollectors()">Approved</button><button class="btn btn-light" onclick="collectorFilter='pending';renderCollectors()">Pending</button><button class="btn btn-light" onclick="collectorFilter='rejected';renderCollectors()">Rejected</button></div><input class="search" id="collectorSearch" placeholder="Search collector..." oninput="renderCollectors()"><div id="collectorList" class="grid"></div></div>
+    </section>
+
+    <section id="accounts" class="screen">
+      <div class="panel"><h2>Accounts</h2><p class="meta">Suspend or reactivate customers and collectors.</p><input class="search" id="accountSearch" placeholder="Search account..." oninput="renderAccounts()"><div id="accountList" class="grid"></div></div>
+    </section>
+
+    <section id="bookings" class="screen">
+      <div class="panel"><h2>Bookings</h2><input class="search" id="bookingSearch" placeholder="Search booking..." oninput="renderBookings()"><div id="bookingList" class="grid"></div></div>
+    </section>
+
+    <section id="allJobs" class="screen">
+      <div class="panel"><h2>All Jobs Ever Done</h2><p class="meta">Every listing, accepted booking, completed job and paid-out job.</p><input class="search" id="allJobsSearch" placeholder="Search all jobs..." oninput="renderAllJobs()"><div id="allJobsList" class="grid"></div></div>
+    </section>
+
+    <section id="payouts" class="screen">
+      <div class="panel"><h2>Collector Payouts</h2><p class="meta">Only pay collectors after job completion, tipping confirmation and WTN generation.</p><div id="payoutList" class="grid"></div></div>
+    </section>
+
+    <section id="priceReviews" class="screen">
+      <div class="panel"><h2>Price Change Reviews</h2><p class="meta">Only approve extra charges if waste is materially different from the listing/photos.</p><div id="priceReviewList" class="grid"></div></div>
+    </section>
+
+    <section id="listings" class="screen">
+      <div class="panel"><h2>Marketplace Listings</h2><div id="listingList" class="grid"></div></div>
+    </section>
+
+    
+    <section id="refunds" class="screen">
+      <div class="panel"><h2>Refund Control</h2><p class="meta">Record full or partial refunds. Stripe live refund API can be connected later.</p><div id="refundList" class="grid"></div></div>
+    </section>
+
+    <section id="disputes" class="screen">
+      <div class="panel"><h2>Dispute Centre</h2><p class="meta">Track customer complaints, collector responses, evidence and admin decisions.</p>
+        <input class="search" id="disputeBookingRef" placeholder="Booking ref">
+        <input class="search" id="disputeReason" placeholder="Reason">
+        <button class="btn btn-green" onclick="openDispute()">Open Dispute</button>
+        <div id="disputeList" class="grid" style="margin-top:14px"></div>
+      </div>
+    </section>
+
+    <section id="cancellations" class="screen">
+      <div class="panel"><h2>Cancellation Control</h2><p class="meta">Cancel bookings and record reasons/refund notes.</p><div id="cancelList" class="grid"></div></div>
+    </section>
+
+    <section id="reassignments" class="screen">
+      <div class="panel"><h2>Job Reassignment</h2><p class="meta">Move jobs to another approved collector if needed.</p><div id="reassignList" class="grid"></div></div>
+    </section>
+
+    <section id="restrictions" class="screen">
+      <div class="panel"><h2>Collector Area Restrictions</h2><p class="meta">Restrict a collector from certain areas/postcodes without fully suspending them.</p><div id="restrictionList" class="grid"></div></div>
+    </section>
+
+    <section id="expiry" class="screen">
+      <div class="panel"><h2>Document Expiry Tracking</h2><p class="meta">Track licence, insurance and vehicle document expiry dates.</p><div id="expiryList" class="grid"></div></div>
+    </section>
+
+    <section id="exports" class="screen">
+      <div class="panel"><h2>Export Reports</h2><p class="meta">Download CSV reports.</p>
+        <div class="actions">
+          <button class="btn btn-light" onclick="exportCsv('bookings')">Bookings CSV</button>
+          <button class="btn btn-light" onclick="exportCsv('listings')">Listings CSV</button>
+          <button class="btn btn-light" onclick="exportCsv('users')">Users CSV</button>
+          <button class="btn btn-light" onclick="exportCsv('payouts')">Payouts CSV</button>
+          <button class="btn btn-light" onclick="exportCsv('disputes')">Disputes CSV</button>
+          <button class="btn btn-light" onclick="exportCsv('audit')">Audit CSV</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="audit" class="screen">
+      <div class="panel"><h2>Audit Log</h2><p class="meta">Every important admin action is recorded.</p><div id="auditList" class="grid"></div></div>
+    </section>
+
+    
+    <section id="serviceAreas" class="screen">
+      <div class="panel"><h2>Service Area Control</h2><p class="meta">Turn postcode prefixes/areas on or off.</p>
+        <input class="search" id="areaName" placeholder="Area name e.g. Aylesbury">
+        <input class="search" id="areaPrefix" placeholder="Postcode prefix e.g. HP">
+        <button class="btn btn-green" onclick="addServiceArea()">Add Service Area</button>
+        <div id="serviceAreaList" class="grid" style="margin-top:14px"></div>
+      </div>
+    </section>
+
+    <section id="revenue" class="screen">
+      <div class="panel"><h2>Revenue Dashboard</h2><button class="btn btn-green" onclick="loadRevenue()">Refresh Revenue</button><div id="revenueList" class="grid" style="margin-top:14px"></div></div>
+    </section>
+
+    <section id="manualBooking" class="screen">
+      <div class="panel"><h2>Manual Booking Creation</h2><p class="meta">Create a booking from a phone call or direct customer request.</p>
+        <input class="search" id="mbTitle" placeholder="Job title">
+        <input class="search" id="mbCustomer" placeholder="Customer name">
+        <input class="search" id="mbPhone" placeholder="Phone">
+        <input class="search" id="mbEmail" placeholder="Email">
+        <input class="search" id="mbAddress" placeholder="Address">
+        <input class="search" id="mbPostcode" placeholder="Postcode">
+        <input class="search" id="mbAmount" placeholder="Customer total">
+        <input class="search" id="mbCollectorBid" placeholder="Collector payout/bid">
+        <button class="btn btn-green" onclick="createManualBooking()">Create Manual Booking</button>
+      </div>
+    </section>
+
+    <section id="wtnAlerts" class="screen">
+      <div class="panel"><h2>WTN Compliance Alerts</h2><p class="meta">Jobs missing tipping, WTN or confirmation.</p><button class="btn btn-green" onclick="loadWtnAlerts()">Refresh Alerts</button><div id="wtnAlertList" class="grid" style="margin-top:14px"></div></div>
+    </section>
+
+    <section id="commission" class="screen">
+      <div class="panel"><h2>Collector Commission Settings</h2><p class="meta">Set custom platform fee per collector.</p><div id="commissionList" class="grid"></div></div>
+    </section>
+
+    <section id="minBids" class="screen">
+      <div class="panel"><h2>Minimum Bid Rules</h2><p class="meta">Stop low bids damaging service quality.</p>
+        <input class="search" id="minBidAmount" placeholder="Minimum bid e.g. 50">
+        <button class="btn btn-green" onclick="addMinimumBid()">Add Default Minimum Bid</button>
+        <div id="minBidList" class="grid" style="margin-top:14px"></div>
+      </div>
+    </section>
+
+    <section id="riskFlags" class="screen">
+      <div class="panel"><h2>Customer Risk Flags</h2><p class="meta">Flag fake jobs, repeat cancellations or problem customers.</p><div id="riskFlagList" class="grid"></div></div>
+    </section>
+
+    <section id="performance" class="screen">
+      <div class="panel"><h2>Collector Performance Scoring</h2><p class="meta">Track late jobs, cancellations, complaints and ratings.</p><div id="performanceList" class="grid"></div></div>
+    </section>
+
+    <section id="jobNotes" class="screen">
+      <div class="panel"><h2>Message / Notes Log Per Job</h2><p class="meta">Private admin, customer and collector notes.</p><div id="jobNotesList" class="grid"></div></div>
+    </section>
+
+    
+    <section id="staffAccess" class="screen">
+      <div class="panel"><h2>Staff Access & Roles</h2><p class="meta">Create staff admin keys with limited permissions.</p>
+        <input class="search" id="staffName" placeholder="Staff name">
+        <input class="search" id="staffEmail" placeholder="Staff email">
+        <select class="search" id="staffRole"><option value="manager">Manager</option><option value="support">Support</option><option value="finance">Finance</option><option value="compliance">Compliance</option><option value="owner">Owner</option></select>
+        <button class="btn btn-green" onclick="createStaff()">Create Staff Admin</button>
+        <div id="staffList" class="grid" style="margin-top:14px"></div>
+      </div>
+    </section>
+
+    <section id="systemSettings" class="screen">
+      <div class="panel"><h2>System Settings</h2><p class="meta">Change platform settings without editing code.</p>
+        <input class="search" id="setFee" placeholder="Marketplace fee rate e.g. 0.20">
+        <input class="search" id="setMinBid" placeholder="Default minimum bid">
+        <select class="search" id="setPayout"><option value="manual">Manual payout</option><option value="stripe_connect_future">Stripe Connect future</option></select>
+        <button class="btn btn-green" onclick="saveSystemSettings()">Save Settings</button>
+        <pre id="systemSettingsOut"></pre>
+      </div>
+    </section>
+
+    <section id="alertsSla" class="screen">
+      <div class="panel"><h2>Automated Alerts & SLA Controls</h2><p class="meta">Configure overdue jobs, missing WTN and expiring documents.</p>
+        <input class="search" id="alertWtn" placeholder="Missing WTN alert hours e.g. 24">
+        <input class="search" id="alertOverdue" placeholder="Overdue job hours e.g. 24">
+        <input class="search" id="alertInsurance" placeholder="Insurance expiry warning days e.g. 30">
+        <input class="search" id="alertLicence" placeholder="Licence expiry warning days e.g. 30">
+        <button class="btn btn-green" onclick="saveAlertSettings()">Save Alert Settings</button>
+        <button class="btn btn-light" onclick="loadSlaAlerts()">View SLA Alerts</button>
+        <div id="slaAlertList" class="grid" style="margin-top:14px"></div>
+      </div>
+    </section>
+
+    <section id="fraud" class="screen">
+      <div class="panel"><h2>Fraud Checks</h2><p class="meta">Duplicate accounts, risk flags and repeat cancellations.</p><button class="btn btn-green" onclick="loadFraudAlerts()">Run Fraud Checks</button><div id="fraudList" class="grid" style="margin-top:14px"></div></div>
+    </section>
+
+    <section id="reviews" class="screen">
+      <div class="panel"><h2>Review Moderation</h2><p class="meta">Approve, hide or reject reviews and track collector ratings.</p>
+        <input class="search" id="reviewBooking" placeholder="Booking ref">
+        <input class="search" id="reviewCollector" placeholder="Collector ID">
+        <input class="search" id="reviewRating" placeholder="Rating 1-5">
+        <input class="search" id="reviewText" placeholder="Review text">
+        <button class="btn btn-green" onclick="createReview()">Create Test Review</button>
+        <div id="reviewList" class="grid" style="margin-top:14px"></div>
+      </div>
+    </section>
+
+    <section id="backups" class="screen">
+      <div class="panel"><h2>Backups & Export Scheduler</h2><p class="meta">Download a complete JSON backup and store backup settings.</p>
+        <input class="search" id="backupEmail" placeholder="Backup email">
+        <button class="btn btn-green" onclick="saveBackupSettings()">Save Backup Settings</button>
+        <button class="btn btn-light" onclick="downloadBackup()">Download Full Backup</button>
+      </div>
+    </section>
+
+    <section id="raw" class="screen">
+      <div class="panel"><h2>Raw Admin Data</h2><pre id="rawData">Load data to view.</pre></div>
+    </section>
+  </main>
+</div>
+
+<script>
+let adminData={users:[],listings:[],bookings:[],collectorApplications:[],payouts:[],disputes:[],auditLog:[],serviceAreas:[],minimumBidRules:[],reviews:[],adminUsers:[],systemSettings:{},alertSettings:{}};
+let collectorFilter="all";
+
+function key(){return document.getElementById('adminKey').value}
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+  [...document.querySelectorAll('.nav button')].find(b=>b.textContent.toLowerCase().includes(id.toLowerCase().replace('collectorapprovals','collector').replace('pricereviews','price').replace('raw','raw')))?.classList.add('active');
+}
+async function loadAdmin(){
+  const res=await fetch('/api/admin/marketplace',{headers:{'x-admin-key':key()}});
+  const data=await res.json();
+  if(data.error){alert(data.error);return}
+  adminData=data;
+  renderAll();
+}
+function renderAll(){renderStats();renderCollectors();renderAccounts();renderBookings();renderAllJobs();renderPayouts();renderRefunds();renderDisputes();renderCancellations();renderReassignments();renderRestrictions();renderExpiry();renderPriceReviews();renderListings();renderAudit();renderServiceAreas();renderCommission();renderMinimumBids();renderRiskFlags();renderPerformance();renderJobNotes();renderStaff();renderReviews();renderSystemSettings();document.getElementById('rawData').textContent=JSON.stringify(adminData,null,2)}
+function renderStats(){
+  const bookings=adminData.bookings||[], listings=adminData.listings||[], apps=adminData.collectorApplications||[];
+  document.getElementById('statBookings').textContent=bookings.length;
+  document.getElementById('statAwaiting').textContent=bookings.filter(b=>b.payoutStatus==='awaiting_payout').length;
+  document.getElementById('statCollectors').textContent=apps.filter(a=>a.complianceStatus==='pending').length;
+  document.getElementById('statListings').textContent=listings.filter(l=>l.status==='open').length;
+  document.getElementById('recentActivity').innerHTML=bookings.slice(-5).reverse().map(b=>`<div class="item"><strong>${b.bookingRef}</strong><span class="status">${b.status}</span><p class="meta">${b.title||''}<br>£${b.amount||''}</p></div>`).join('') || '<p class="meta">No activity yet.</p>';
+}
+function renderCollectors(){
+  const q=(document.getElementById('collectorSearch')?.value||'').toLowerCase();
+  const users=(adminData.users||[]).filter(u=>u.role==='collector');
+  const apps=users.filter(u=>{
+    const status=u.complianceStatus || (u.approved?'approved':'pending');
+    const matchFilter=collectorFilter==='all'||status===collectorFilter;
+    return matchFilter && JSON.stringify(u).toLowerCase().includes(q);
+  });
+  document.getElementById('collectorList').innerHTML=apps.map(a=>`<div class="item"><h3>${a.name||''}</h3><span class="status ${(a.complianceStatus||'pending')==='pending'?'warn':(a.complianceStatus||'')==='rejected'?'red':''}">${a.complianceStatus || (a.approved?'approved':'pending')}</span>${a.suspended?'<span class="status red">suspended</span>':''}<p class="meta">${a.email||''}<br>${a.phone||''}<br>Licence: ${a.wasteLicence||''}<br>Insurance: ${a.insurance||''}<br>Vehicle: ${a.vehicle||''}<br>Areas: ${a.areas||''}</p><div class="actions"><button class="btn btn-green" onclick="approveCollector('${a.id}')">Approve</button><button class="btn btn-red" onclick="rejectCollector('${a.id}')">Reject</button>${a.suspended?`<button class="btn btn-green" onclick="reactivateUser('${a.id}')">Reactivate</button>`:`<button class="btn btn-red" onclick="suspendUser('${a.id}')">Suspend</button>`}</div><pre>${JSON.stringify(a,null,2)}</pre></div>`).join('') || '<p class="meta">No collectors found.</p>';
+}
+
+function renderAccounts(){
+  const q=(document.getElementById('accountSearch')?.value||'').toLowerCase();
+  const users=(adminData.users||[]).filter(u=>JSON.stringify(u).toLowerCase().includes(q));
+  const box=document.getElementById('accountList');
+  if(!box)return;
+  box.innerHTML=users.map(u=>`<div class="item"><h3>${u.name||u.email||''}</h3><span class="status">${u.role||'customer'}</span>${u.suspended?'<span class="status red">suspended</span>':''}<p class="meta">${u.email||''}<br>${u.phone||''}<br>Status: ${u.complianceStatus||''}</p><div class="actions">${u.suspended?`<button class="btn btn-green" onclick="reactivateUser('${u.id}')">Reactivate</button>`:`<button class="btn btn-red" onclick="suspendUser('${u.id}')">Suspend</button>`}</div><pre>${JSON.stringify(u,null,2)}</pre></div>`).join('') || '<p class="meta">No accounts found.</p>';
+}
+function renderAllJobs(){
+  const q=(document.getElementById('allJobsSearch')?.value||'').toLowerCase();
+  const combined=[
+    ...(adminData.bookings||[]).map(b=>({...b,_type:'booking'})),
+    ...(adminData.listings||[]).map(l=>({...l,_type:'listing'}))
+  ].filter(x=>JSON.stringify(x).toLowerCase().includes(q));
+  const box=document.getElementById('allJobsList');
+  if(!box)return;
+  box.innerHTML=combined.map(j=>`<div class="item"><h3>${j.bookingRef||j.title||'Job'}</h3><span class="status">${j._type}</span><span class="status ${j.status==='pending_payment'?'warn':''}">${j.status||''}</span><p class="meta">${j.title||''}<br>${j.postcode||''}<br>${j.wasteType||''}</p>${j.amount?`<div class="price">£${j.amount}</div>`:''}<pre>${JSON.stringify(j,null,2)}</pre></div>`).join('') || '<p class="meta">No jobs found.</p>';
+}
+
+function renderBookings(){
+  const q=(document.getElementById('bookingSearch')?.value||'').toLowerCase();
+  const bookings=(adminData.bookings||[]).filter(b=>JSON.stringify(b).toLowerCase().includes(q));
+  document.getElementById('bookingList').innerHTML=bookings.map(b=>bookingCard(b,true)).join('') || '<p class="meta">No bookings.</p>';
+}
+function bookingCard(b, details=false){
+  return `<div class="item"><h3>${b.bookingRef}</h3><span class="status ${b.status==='pending_payment'?'warn':''}">${b.status}</span><p class="meta">${b.title||''}<br>${b.postcode||''}</p><div class="price">£${b.amount||0}</div><p class="meta">Collector bid: £${b.collectorBid||0}<br>WRS fee: £${b.marketplaceFee||0}<br>Payout: ${b.payoutStatus||'not_ready'}</p><div class="actions"><button class="btn btn-light" onclick="openWTN('${b.bookingRef}')">WTN</button>${b.payoutStatus==='awaiting_payout'?`<button class="btn btn-green" onclick="payCollector('${b.bookingRef}')">Pay Collector</button>`:''}</div>${details?`<pre>${JSON.stringify(b,null,2)}</pre>`:''}</div>`
+}
+function renderPayouts(){
+  const bookings=(adminData.bookings||[]).filter(b=>b.payoutStatus==='awaiting_payout'||b.payoutStatus==='paid_out');
+  document.getElementById('payoutList').innerHTML=bookings.map(b=>bookingCard(b,false)).join('') || '<p class="meta">No payouts pending.</p>';
+}
+function renderPriceReviews(){
+  const bookings=(adminData.bookings||[]).filter(b=>b.priceChangeRequest);
+  document.getElementById('priceReviewList').innerHTML=bookings.map(b=>`<div class="item"><h3>${b.bookingRef}</h3><span class="status warn">${b.priceChangeRequest.status}</span><p class="meta">${b.priceChangeRequest.reason||''}</p><p class="price">Requested: £${b.priceChangeRequest.requestedCollectorBid||0}</p><div class="actions"><button class="btn btn-green" onclick="approvePrice('${b.bookingRef}')">Approve</button><button class="btn btn-red" onclick="rejectPrice('${b.bookingRef}')">Reject</button></div><pre>${JSON.stringify(b.priceChangeRequest,null,2)}</pre></div>`).join('') || '<p class="meta">No price reviews.</p>';
+}
+function renderListings(){
+  const listings=adminData.listings||[];
+  document.getElementById('listingList').innerHTML=listings.map(l=>`<div class="item"><h3>${l.title||''}</h3><span class="status">${l.status}</span><p class="meta">${l.postcode||''}<br>${l.wasteType||''}<br>${l.description||''}</p><pre>${JSON.stringify(l,null,2)}</pre></div>`).join('') || '<p class="meta">No listings.</p>';
+}
+
+async function suspendUser(id){
+  const reason=prompt('Suspension reason:')||'';
+  await adminPost(`/api/admin/users/${id}/suspend`,{reason});
+  await loadAdmin();
+}
+async function reactivateUser(id){
+  await adminPost(`/api/admin/users/${id}/reactivate`,{});
+  await loadAdmin();
+}
+
+async function approveCollector(id){await adminPost(`/api/admin/collectors/${id}/approve`,{}); await loadAdmin()}
+async function rejectCollector(id){await adminPost(`/api/admin/collectors/${id}/reject`,{}); await loadAdmin()}
+async function payCollector(ref){const reference=prompt('Bank transfer/payment reference:'); if(reference===null)return; await adminPost(`/api/admin/bookings/${ref}/pay-collector`,{method:'manual_bank_transfer',reference}); await loadAdmin()}
+async function approvePrice(ref){const notes=prompt('Approval notes:')||''; await adminPost(`/api/admin/bookings/${ref}/price-change/approve`,{notes}); await loadAdmin()}
+async function rejectPrice(ref){const notes=prompt('Rejection notes:')||''; await adminPost(`/api/admin/bookings/${ref}/price-change/reject`,{notes}); await loadAdmin()}
+async function adminPost(url, body){const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','x-admin-key':key()},body:JSON.stringify(body)});const data=await res.json();if(data.error)alert(data.error)}
+function openWTN(ref){window.open(`/api/bookings/${ref}/wtn?token=${encodeURIComponent('')}`,'_blank')}
+
+function renderRefunds(){
+  const box=document.getElementById('refundList'); if(!box)return;
+  box.innerHTML=(adminData.bookings||[]).map(b=>`<div class="item"><h3>${b.bookingRef}</h3><span class="status">${b.status}</span><p class="meta">${b.title||''}<br>Total: £${b.amount||0}<br>Refund: ${b.refund?('£'+b.refund.amount+' - '+b.refund.reason):'None'}</p><div class="actions"><button class="btn btn-light" onclick="refundBooking('${b.bookingRef}', '${b.amount||0}')">Record Refund</button></div></div>`).join('');
+}
+function renderDisputes(){
+  const box=document.getElementById('disputeList'); if(!box)return;
+  box.innerHTML=(adminData.disputes||[]).map(d=>`<div class="item"><h3>${d.bookingRef}</h3><span class="status ${d.status==='open'?'warn':''}">${d.status}</span><p class="meta">${d.reason||''}<br>${d.decision||''}</p><div class="actions">${d.status==='open'?`<button class="btn btn-green" onclick="resolveDispute('${d.id}')">Resolve</button>`:''}</div><pre>${JSON.stringify(d,null,2)}</pre></div>`).join('') || '<p class="meta">No disputes.</p>';
+}
+function renderCancellations(){
+  const box=document.getElementById('cancelList'); if(!box)return;
+  box.innerHTML=(adminData.bookings||[]).map(b=>`<div class="item"><h3>${b.bookingRef}</h3><span class="status ${b.status==='cancelled'?'red':''}">${b.status}</span><p class="meta">${b.title||''}<br>${b.cancellationReason||''}</p><div class="actions"><button class="btn btn-red" onclick="cancelBooking('${b.bookingRef}')">Cancel</button></div></div>`).join('');
+}
+function renderReassignments(){
+  const box=document.getElementById('reassignList'); if(!box)return;
+  const collectors=(adminData.users||[]).filter(u=>u.role==='collector'&&u.approved&&!u.suspended);
+  box.innerHTML=(adminData.bookings||[]).map(b=>`<div class="item"><h3>${b.bookingRef}</h3><span class="status">${b.status}</span><p class="meta">${b.title||''}<br>Current collector: ${b.collectorId||''}</p><select id="collector-${b.bookingRef}" class="search">${collectors.map(c=>`<option value="${c.id}">${c.name||c.email}</option>`).join('')}</select><button class="btn btn-green" onclick="reassignBooking('${b.bookingRef}')">Reassign</button></div>`).join('');
+}
+function renderRestrictions(){
+  const box=document.getElementById('restrictionList'); if(!box)return;
+  const collectors=(adminData.users||[]).filter(u=>u.role==='collector');
+  box.innerHTML=collectors.map(c=>`<div class="item"><h3>${c.name||c.email}</h3><p class="meta">Restrictions: ${(c.areaRestrictions||[]).map(r=>r.area).join(', ')||'None'}</p><div class="actions"><button class="btn btn-light" onclick="restrictArea('${c.id}')">Restrict Area</button></div><pre>${JSON.stringify(c.areaRestrictions||[],null,2)}</pre></div>`).join('');
+}
+function renderExpiry(){
+  const box=document.getElementById('expiryList'); if(!box)return;
+  const collectors=(adminData.users||[]).filter(u=>u.role==='collector');
+  box.innerHTML=collectors.map(c=>`<div class="item"><h3>${c.name||c.email}</h3><p class="meta">Licence expiry: ${c.documentExpiry?.wasteLicenceExpiry||'Not set'}<br>Insurance expiry: ${c.documentExpiry?.insuranceExpiry||'Not set'}<br>Vehicle insurance: ${c.documentExpiry?.vehicleInsuranceExpiry||'Not set'}</p><div class="actions"><button class="btn btn-light" onclick="setExpiry('${c.id}')">Set Expiry</button></div></div>`).join('');
+}
+function renderAudit(){
+  const box=document.getElementById('auditList'); if(!box)return;
+  box.innerHTML=(adminData.auditLog||[]).slice().reverse().map(a=>`<div class="item"><h3>${a.action}</h3><p class="meta">${a.createdAt}</p><pre>${JSON.stringify(a.details,null,2)}</pre></div>`).join('') || '<p class="meta">No audit logs.</p>';
+}
+async function refundBooking(ref, currentAmount){const amount=prompt('Refund amount:', currentAmount); if(amount===null)return; const reason=prompt('Refund reason:')||''; await adminPost(`/api/admin/bookings/${ref}/refund`,{amount,reason}); await loadAdmin()}
+async function cancelBooking(ref){const reason=prompt('Cancellation reason:')||''; await adminPost(`/api/admin/bookings/${ref}/cancel`,{reason}); await loadAdmin()}
+async function reassignBooking(ref){const collectorId=document.getElementById(`collector-${ref}`).value; const reason=prompt('Reassignment reason:')||''; await adminPost(`/api/admin/bookings/${ref}/reassign`,{collectorId,reason}); await loadAdmin()}
+async function restrictArea(id){const area=prompt('Area/postcode to restrict:'); if(!area)return; const reason=prompt('Reason:')||''; await adminPost(`/api/admin/users/${id}/restrict-area`,{area,reason}); await loadAdmin()}
+async function setExpiry(id){const wasteLicenceExpiry=prompt('Waste licence expiry YYYY-MM-DD:')||''; const insuranceExpiry=prompt('Insurance expiry YYYY-MM-DD:')||''; const vehicleInsuranceExpiry=prompt('Vehicle insurance expiry YYYY-MM-DD:')||''; await adminPost(`/api/admin/users/${id}/document-expiry`,{wasteLicenceExpiry,insuranceExpiry,vehicleInsuranceExpiry}); await loadAdmin()}
+async function openDispute(){await adminPost('/api/admin/disputes',{bookingRef:document.getElementById('disputeBookingRef').value,reason:document.getElementById('disputeReason').value,raisedBy:'admin'}); await loadAdmin()}
+async function resolveDispute(id){const decision=prompt('Decision / resolution:')||''; await adminPost(`/api/admin/disputes/${id}/resolve`,{decision}); await loadAdmin()}
+function exportCsv(type){window.open(`/api/admin/export/${type}?admin_key=${encodeURIComponent(key())}`,'_blank')}
+
+
+function renderServiceAreas(){
+  const box=document.getElementById('serviceAreaList'); if(!box)return;
+  box.innerHTML=(adminData.serviceAreas||[]).map(a=>`<div class="item"><h3>${a.area}</h3><span class="status ${a.enabled?'':'red'}">${a.enabled?'enabled':'disabled'}</span><p class="meta">Prefix: ${a.postcodePrefix}<br>${a.notes||''}</p><div class="actions"><button class="btn btn-light" onclick="toggleServiceArea('${a.id}', ${!a.enabled})">${a.enabled?'Disable':'Enable'}</button></div></div>`).join('') || '<p class="meta">No service areas set. If none are set, all UK postcodes are allowed.</p>';
+}
+async function addServiceArea(){await adminPost('/api/admin/service-areas',{area:document.getElementById('areaName').value,postcodePrefix:document.getElementById('areaPrefix').value,enabled:true}); await loadAdmin()}
+async function toggleServiceArea(id, enabled){await adminPost(`/api/admin/service-areas/${id}/toggle`,{enabled}); await loadAdmin()}
+async function loadRevenue(){const res=await fetch('/api/admin/revenue-dashboard',{headers:{'x-admin-key':key()}}); const r=await res.json(); const box=document.getElementById('revenueList'); box.innerHTML=Object.entries(r).map(([k,v])=>`<div class="item"><h3>${k}</h3><div class="price">${typeof v==='number'?'£'+v:v}</div></div>`).join('')}
+async function createManualBooking(){await adminPost('/api/admin/manual-booking',{title:document.getElementById('mbTitle').value,customerName:document.getElementById('mbCustomer').value,customerPhone:document.getElementById('mbPhone').value,customerEmail:document.getElementById('mbEmail').value,address:document.getElementById('mbAddress').value,postcode:document.getElementById('mbPostcode').value,amount:document.getElementById('mbAmount').value,collectorBid:document.getElementById('mbCollectorBid').value}); await loadAdmin(); alert('Manual booking created')}
+async function loadWtnAlerts(){const res=await fetch('/api/admin/wtn-alerts',{headers:{'x-admin-key':key()}}); const d=await res.json(); const box=document.getElementById('wtnAlertList'); box.innerHTML=(d.alerts||[]).map(a=>`<div class="item"><h3>${a.bookingRef}</h3><span class="status warn">compliance alert</span><p class="meta">Missing tipping: ${a.missingTipping}<br>Missing confirmation: ${a.missingTippingConfirmation}<br>Missing WTN: ${a.missingWTN}</p></div>`).join('') || '<p class="meta">No WTN alerts.</p>'}
+function renderCommission(){const box=document.getElementById('commissionList'); if(!box)return; const collectors=(adminData.users||[]).filter(u=>u.role==='collector'); box.innerHTML=collectors.map(c=>`<div class="item"><h3>${c.name||c.email}</h3><p class="meta">Current rate: ${((c.commissionRate??0.20)*100).toFixed(1)}%</p><button class="btn btn-light" onclick="setCommission('${c.id}')">Set Commission</button></div>`).join('')}
+async function setCommission(id){const rate=prompt('Commission rate e.g. 0.20 for 20%:','0.20'); if(rate===null)return; await adminPost(`/api/admin/users/${id}/commission`,{commissionRate:Number(rate)}); await loadAdmin()}
+function renderMinimumBids(){const box=document.getElementById('minBidList'); if(!box)return; box.innerHTML=(adminData.minimumBidRules||[]).map(r=>`<div class="item"><h3>${r.wasteType} / ${r.loadKey}</h3><div class="price">£${r.minBid}</div><span class="status">${r.enabled?'enabled':'disabled'}</span></div>`).join('') || '<p class="meta">No minimum bid rules.</p>'}
+async function addMinimumBid(){const minBid=Number(document.getElementById('minBidAmount').value||0); await adminPost('/api/admin/minimum-bid-rules',{wasteType:'default',loadKey:'default',minBid,enabled:true}); await loadAdmin()}
+function renderRiskFlags(){const box=document.getElementById('riskFlagList'); if(!box)return; const customers=(adminData.users||[]).filter(u=>u.role!=='collector'); box.innerHTML=customers.map(c=>`<div class="item"><h3>${c.name||c.email}</h3><p class="meta">Flags: ${(c.riskFlags||[]).length}</p><button class="btn btn-light" onclick="addRiskFlag('${c.id}')">Add Risk Flag</button><pre>${JSON.stringify(c.riskFlags||[],null,2)}</pre></div>`).join('')}
+async function addRiskFlag(id){const reason=prompt('Risk reason:')||''; const level=prompt('Risk level low/medium/high:','medium')||'medium'; await adminPost(`/api/admin/users/${id}/risk-flag`,{reason,level}); await loadAdmin()}
+function renderPerformance(){const box=document.getElementById('performanceList'); if(!box)return; const collectors=(adminData.users||[]).filter(u=>u.role==='collector'); box.innerHTML=collectors.map(c=>`<div class="item"><h3>${c.name||c.email}</h3><p class="meta">Score: ${c.performance?.score??100}<br>Late: ${c.performance?.lateJobs??0}<br>Cancellations: ${c.performance?.cancellations??0}<br>Complaints: ${c.performance?.complaints??0}<br>Rating: ${c.performance?.rating??5}</p><button class="btn btn-light" onclick="setPerformance('${c.id}')">Update Score</button></div>`).join('')}
+async function setPerformance(id){const score=prompt('Score 0-100:','100'); const lateJobs=prompt('Late jobs:','0'); const cancellations=prompt('Cancellations:','0'); const complaints=prompt('Complaints:','0'); const rating=prompt('Rating 1-5:','5'); await adminPost(`/api/admin/users/${id}/performance`,{score,lateJobs,cancellations,complaints,rating}); await loadAdmin()}
+function renderJobNotes(){const box=document.getElementById('jobNotesList'); if(!box)return; box.innerHTML=(adminData.bookings||[]).map(b=>`<div class="item"><h3>${b.bookingRef}</h3><p class="meta">${b.title||''}</p><button class="btn btn-light" onclick="addJobNote('${b.bookingRef}')">Add Note</button><pre>${JSON.stringify(b.notesLog||[],null,2)}</pre></div>`).join('')}
+async function addJobNote(ref){const note=prompt('Note:'); if(!note)return; const visibility=prompt('Visibility admin/customer/collector:','admin')||'admin'; await adminPost(`/api/admin/jobs/${ref}/notes`,{note,visibility}); await loadAdmin()}
+
+
+function renderStaff(){
+  const box=document.getElementById('staffList'); if(!box)return;
+  box.innerHTML=(adminData.adminUsers||[]).map(s=>`<div class="item"><h3>${s.name||s.email}</h3><span class="status">${s.role}</span>${s.active===false?'<span class="status red">disabled</span>':''}<p class="meta">${s.email||''}<br>Permissions: ${(s.permissions||[]).join(', ')}</p><div class="actions"><button class="btn btn-light" onclick="rotateStaffKey('${s.id}')">Rotate Key</button><button class="btn btn-red" onclick="setStaffActive('${s.id}', false)">Disable</button><button class="btn btn-green" onclick="setStaffActive('${s.id}', true)">Enable</button></div></div>`).join('') || '<p class="meta">No staff admins yet.</p>';
+}
+async function createStaff(){
+  const res=await fetch('/api/admin/staff',{method:'POST',headers:{'Content-Type':'application/json','x-admin-key':key()},body:JSON.stringify({name:document.getElementById('staffName').value,email:document.getElementById('staffEmail').value,role:document.getElementById('staffRole').value})});
+  const d=await res.json(); if(d.error){alert(d.error);return}
+  alert('Staff admin created. Copy this key now: '+d.staff.apiKey);
+  await loadAdmin();
+}
+async function setStaffActive(id, active){await adminPost(`/api/admin/staff/${id}/update`,{active}); await loadAdmin()}
+async function rotateStaffKey(id){const res=await fetch(`/api/admin/staff/${id}/rotate-key`,{method:'POST',headers:{'Content-Type':'application/json','x-admin-key':key()},body:'{}'}); const d=await res.json(); if(d.error){alert(d.error);return} alert('New key: '+d.staff.apiKey); await loadAdmin()}
+function renderSystemSettings(){const out=document.getElementById('systemSettingsOut'); if(out) out.textContent=JSON.stringify(adminData.systemSettings||{},null,2)}
+async function saveSystemSettings(){await adminPost('/api/admin/system-settings',{marketplaceFeeRate:Number(document.getElementById('setFee').value||0.20),defaultMinimumBid:Number(document.getElementById('setMinBid').value||0),payoutMode:document.getElementById('setPayout').value}); await loadAdmin()}
+async function saveAlertSettings(){await adminPost('/api/admin/alert-settings',{missingWtnHours:Number(document.getElementById('alertWtn').value||24),overdueJobHours:Number(document.getElementById('alertOverdue').value||24),insuranceExpiryWarningDays:Number(document.getElementById('alertInsurance').value||30),licenceExpiryWarningDays:Number(document.getElementById('alertLicence').value||30)}); await loadAdmin()}
+async function loadSlaAlerts(){const res=await fetch('/api/admin/sla-alerts',{headers:{'x-admin-key':key()}}); const d=await res.json(); const box=document.getElementById('slaAlertList'); box.innerHTML=(d.alerts||[]).map(a=>`<div class="item"><h3>${a.type}</h3><pre>${JSON.stringify(a,null,2)}</pre></div>`).join('')||'<p class="meta">No SLA alerts.</p>'}
+async function loadFraudAlerts(){const res=await fetch('/api/admin/fraud-alerts',{headers:{'x-admin-key':key()}}); const d=await res.json(); const box=document.getElementById('fraudList'); box.innerHTML=(d.alerts||[]).map(a=>`<div class="item"><h3>${a.type}</h3><pre>${JSON.stringify(a,null,2)}</pre></div>`).join('')||'<p class="meta">No fraud alerts.</p>'}
+function renderReviews(){const box=document.getElementById('reviewList'); if(!box)return; box.innerHTML=(adminData.reviews||[]).map(r=>`<div class="item"><h3>${r.bookingRef||'Review'}</h3><span class="status">${r.status}</span><p class="meta">Rating: ${r.rating}<br>${r.text||''}</p><div class="actions"><button class="btn btn-green" onclick="moderateReview('${r.id}','approved')">Approve</button><button class="btn btn-red" onclick="moderateReview('${r.id}','hidden')">Hide</button></div></div>`).join('') || '<p class="meta">No reviews.</p>'}
+async function createReview(){await adminPost('/api/admin/reviews',{bookingRef:document.getElementById('reviewBooking').value,collectorId:document.getElementById('reviewCollector').value,rating:document.getElementById('reviewRating').value,text:document.getElementById('reviewText').value}); await loadAdmin()}
+async function moderateReview(id,status){await adminPost(`/api/admin/reviews/${id}/moderate`,{status}); await loadAdmin()}
+async function saveBackupSettings(){await adminPost('/api/admin/backup-settings',{dailyBackupEnabled:true,backupEmail:document.getElementById('backupEmail').value}); alert('Backup settings saved')}
+function downloadBackup(){window.open(`/api/admin/backup?admin_key=${encodeURIComponent(key())}`,'_blank')}
+
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "name": "WRS Marketplace",
+  "short_name": "WRS Market",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#063f22",
+  "icons": []
+}

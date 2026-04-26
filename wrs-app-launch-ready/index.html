@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<title>Waste Removal Solutions Marketplace</title>
+<link rel="icon" href="/assets/wrs-logo.png">
+<style>
+:root{
+  --green:#2f7d32;--green2:#64a83d;--dark:#073f22;--dark2:#052d19;--soft:#eff8ec;
+  --line:#e7ece4;--text:#111612;--muted:#5f6a5f;--white:#fff;--bg:#f6f8f5;
+  --orange:#f5a623;--blue:#2f7ed8;--purple:#8b42d6;--red:#d64a4a;
+  --radius:18px;--shadow:0 18px 50px rgba(7,63,34,.10);--soft-shadow:0 5px 22px rgba(0,0,0,.045);
+  --safe-bottom:env(safe-area-inset-bottom);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Arial,sans-serif;color:var(--text)}
+button,input,select,textarea{font-family:inherit}
+button{cursor:pointer}.hidden{display:none!important}
+.app-shell{min-height:100vh;display:grid;grid-template-columns:312px 1fr;background:linear-gradient(180deg,#fff,#f8faf7)}
+.sidebar{background:#fff;border-right:1px solid var(--line);padding:22px 20px;display:flex;flex-direction:column;gap:20px;position:sticky;top:0;height:100vh}
+.logo-wrap img{width:270px;max-width:100%;display:block}
+.side-nav{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.nav-item{height:54px;border:0;background:#fff;border-radius:13px;display:flex;align-items:center;gap:14px;padding:0 16px;font-size:15px;font-weight:800;color:#263226;text-align:left}
+.nav-item span{font-size:22px;width:28px;text-align:center}.nav-item.active,.nav-item:hover{background:#eaf6e8;color:var(--dark)}
+.safety-card{margin-top:auto;border:1px solid #b8d9ad;border-radius:16px;padding:18px;background:linear-gradient(180deg,#fbfffb,#f4faf2);text-align:center;box-shadow:var(--soft-shadow)}
+.safety-card .shield{font-size:34px}.safety-card strong{display:block;color:var(--dark);font-size:15px;margin:8px 0}.safety-card p{font-size:12px;color:#364236;line-height:1.55;margin:0}.flag{font-size:34px;margin-top:12px}
+.main{min-width:0}.topbar{height:82px;display:flex;align-items:center;justify-content:flex-end;padding:0 34px;border-bottom:1px solid var(--line);gap:20px;background:rgba(255,255,255,.86);backdrop-filter:blur(10px);position:sticky;top:0;z-index:20}
+.mobile-logo{display:none}.top-links{display:flex;gap:34px;margin-right:auto}.top-links button{border:0;background:transparent;font-size:15px;font-weight:700}.bell{position:relative;font-size:22px}.bell:after{content:"2";position:absolute;right:-7px;top:-8px;background:var(--green);color:#fff;border-radius:50%;font-size:10px;width:17px;height:17px;display:flex;align-items:center;justify-content:center}
+.user{display:flex;align-items:center;gap:12px}.avatar{width:46px;height:46px;border-radius:50%;background:#dff0d9;display:flex;align-items:center;justify-content:center;color:var(--green);font-size:26px}.user strong{display:block;font-size:14px}.user small{color:var(--muted)}
+.content{padding:28px 34px 34px;max-width:1280px;margin:0 auto}.screen{display:none}.screen.active{display:block}
+.hero{border-radius:18px;min-height:276px;background:radial-gradient(circle at 72% 50%,rgba(100,168,61,.36),transparent 30%),linear-gradient(110deg,#063f22,#0a4a27 55%,#0b2d19);color:#fff;display:grid;grid-template-columns:1fr 1.1fr;overflow:hidden;box-shadow:var(--shadow);position:relative}
+.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.08),transparent)}
+.hero-copy{padding:44px 46px;position:relative;z-index:2}.hero-logo{background:rgba(255,255,255,.96);border-radius:14px;padding:8px 12px;width:280px;max-width:100%;margin-bottom:18px}
+.hero h1{font-size:42px;line-height:1.05;letter-spacing:-1px;margin:0 0 14px;text-transform:uppercase}.hero p{font-size:20px;line-height:1.4;margin:0 0 28px;color:#e8f5e3;max-width:430px}.hero-actions{display:flex;gap:16px;flex-wrap:wrap}
+.btn{border:0;border-radius:12px;min-height:52px;padding:0 24px;font-weight:950;font-size:14px;text-transform:uppercase}.btn-green{background:var(--green2);color:#fff}.btn-dark{background:var(--dark);color:#fff}.btn-white{background:#fff;color:var(--dark)}.btn-outline{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.85)}.btn-light{background:#fff;color:var(--dark);border:1px solid var(--line)}
+.hero-art{position:relative;min-height:276px}.truck{position:absolute;right:34px;bottom:22px;width:520px;height:175px}.cab{position:absolute;left:44px;bottom:0;width:205px;height:124px;background:#fff;border-radius:24px 36px 12px 12px;box-shadow:0 18px 35px rgba(0,0,0,.35)}.cab:before{content:"";position:absolute;left:30px;top:18px;width:78px;height:48px;background:#b8d0dc;border-radius:10px}.cab:after{content:"WRS";position:absolute;left:94px;top:68px;color:var(--green);font-weight:950;font-size:22px}.skip{position:absolute;right:8px;bottom:34px;width:304px;height:114px;background:linear-gradient(#65b348,#28702d);clip-path:polygon(8% 12%,100% 0,88% 100%,0 88%);box-shadow:0 12px 30px rgba(0,0,0,.35)}.w1,.w2{position:absolute;bottom:-15px;width:60px;height:60px;background:#111;border-radius:50%;border:8px solid #555}.w1{left:98px}.w2{right:82px}.rubbish{position:absolute;right:76px;top:2px;width:238px;height:55px;background:#9b6d46;clip-path:polygon(0 78%,12% 20%,24% 65%,38% 10%,55% 70%,74% 12%,100% 80%);opacity:.95}
+.quick-steps{display:grid;grid-template-columns:repeat(3,1fr);background:#fff;border:1px solid var(--line);border-radius:16px;margin-top:24px;overflow:hidden;box-shadow:var(--soft-shadow)}
+.quick-step{display:grid;grid-template-columns:74px 1fr;gap:18px;padding:24px 28px;align-items:center;border-right:1px solid var(--line)}.quick-step:last-child{border-right:0}.quick-icon{width:58px;height:58px;border-radius:50%;background:#e8f3e5;color:var(--green);display:flex;align-items:center;justify-content:center;font-size:30px}.quick-step strong{font-size:18px;text-transform:uppercase}.quick-step p{margin:6px 0 0;color:#333;line-height:1.35}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:18px 0}.stat{border:1px solid var(--line);border-radius:16px;padding:22px;display:grid;grid-template-columns:58px 1fr;gap:16px;align-items:center;background:#fff;box-shadow:var(--soft-shadow)}.stat:nth-child(1){background:#f1faf1}.stat:nth-child(2){background:#fff9ed}.stat:nth-child(3){background:#eff7ff}.stat:nth-child(4){background:#f9f0ff}.stat-ico{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:24px;background:var(--green)}.stat:nth-child(2) .stat-ico{background:var(--orange)}.stat:nth-child(3) .stat-ico{background:var(--blue)}.stat:nth-child(4) .stat-ico{background:var(--purple)}.stat b{font-size:28px}.stat span{display:block;font-size:13px}.stat a{display:inline-block;margin-top:8px;font-size:12px;color:var(--green);font-weight:800;text-decoration:none}
+.panels{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--soft-shadow)}.panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.panel h2{font-size:20px;margin:0}
+.job-row{display:grid;grid-template-columns:84px 1fr 110px;gap:16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}.job-row:last-child{border-bottom:0}.job-img{width:84px;height:70px;border-radius:10px;background:linear-gradient(135deg,#d5c1a5,#8f6d44);display:flex;align-items:center;justify-content:center;font-size:34px}.job-title{font-weight:900}.job-meta{font-size:12px;color:#555;margin-top:5px;line-height:1.55}.job-status{display:inline-block;background:#e6f4df;color:var(--green);padding:4px 8px;border-radius:8px;font-size:11px;font-weight:900;margin-left:8px}.job-price{text-align:right;color:var(--green);font-weight:950;font-size:18px}.job-price a{display:block;margin-top:10px;font-size:12px;color:var(--green);text-decoration:none}
+.how-list{display:flex;flex-direction:column;gap:18px}.how-item{display:grid;grid-template-columns:54px 1fr;gap:16px;align-items:start}.num{width:42px;height:42px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:950}.how-item strong{display:block;margin-bottom:4px}.how-item p{margin:0;color:#444;font-size:13px;line-height:1.4}
+.title{font-size:30px;text-transform:uppercase;color:var(--dark);margin:0 0 8px}.sub{color:var(--muted);line-height:1.45}.form-wrap{max-width:800px}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:14px;box-shadow:var(--soft-shadow)}.input,select,textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:14px;font-size:15px;margin-bottom:10px;background:#fff}textarea{min-height:110px;resize:vertical}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pill{display:inline-block;background:#e8f3e5;color:var(--green);border-radius:999px;padding:6px 10px;font-size:12px;font-weight:900;margin:3px}.upload{border:2px dashed var(--green);border-radius:16px;background:#f4fbf0;text-align:center;padding:20px;margin-bottom:16px}.preview-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px;margin-top:10px}.preview{border:1px solid var(--line);border-radius:8px;padding:6px;font-size:10px}.preview img{width:100%;height:64px;object-fit:cover;border-radius:6px}.listing,.booking-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:var(--soft-shadow)}.listing-img{height:130px;border-radius:12px;background:#edf5e9;display:flex;align-items:center;justify-content:center;font-size:46px;margin-bottom:12px}.listing-title{display:flex;justify-content:space-between;gap:12px}.status{display:inline-block;background:#e6f4df;color:var(--green);padding:6px 10px;border-radius:8px;font-size:12px;font-weight:900}.offer{border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}.offer-head{display:flex;justify-content:space-between;gap:12px}.offer-price,.price{font-size:24px;color:var(--green);font-weight:950}.rule-box{background:#fff7df;border:1px solid #f2d477;border-radius:12px;padding:12px;margin:10px 0;color:#5b3b00;font-size:13px;line-height:1.45}.admin-table pre{white-space:pre-wrap;background:#f5f5f5;border-radius:10px;padding:10px;overflow:auto}
+.bottom-mobile{display:none}.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#111;color:#fff;border-radius:999px;padding:12px 15px;display:none;z-index:99}.footer{text-align:center;color:#777;font-size:12px;margin:24px 0}
+@media(max-width:960px){
+  .app-shell{display:block}.sidebar{display:none}.topbar{height:74px;padding:0 14px}.mobile-logo{display:block;margin-right:auto}.mobile-logo img{height:48px;max-width:180px;object-fit:contain}.top-links{display:none}.content{padding:14px 14px 92px}.user strong,.user small{display:none}.hero{grid-template-columns:1fr}.hero-copy{padding:24px 20px}.hero-logo{width:230px}.hero h1{font-size:30px}.hero p{font-size:16px}.hero-art{display:none}.quick-steps,.stats,.panels{grid-template-columns:1fr}.quick-step{border-right:0;border-bottom:1px solid var(--line);padding:18px}.job-row{grid-template-columns:70px 1fr}.job-price{text-align:left;grid-column:2}.grid2{grid-template-columns:1fr}.bottom-mobile{display:grid;position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);grid-template-columns:repeat(5,1fr);padding:6px 4px calc(6px + var(--safe-bottom));z-index:50}.bottom-mobile button{border:0;background:#fff;font-size:10px;color:#566056;display:flex;flex-direction:column;gap:3px;align-items:center}.bottom-mobile span{font-size:20px}.bottom-mobile .active{color:var(--dark);font-weight:900}
+}
+
+.collector-hero{background:linear-gradient(135deg,#063f22,#0b4e2b);color:#fff;border-radius:30px;padding:22px;box-shadow:var(--shadow);margin:10px 0 16px;position:relative;overflow:hidden}
+.collector-hero:after{content:"🚚";position:absolute;right:18px;bottom:8px;font-size:90px;opacity:.14}
+.collector-hero h1{font-size:34px;color:#fff;margin:8px 0}
+.collector-hero p{color:#e4f3df;max-width:300px}
+.collector-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}
+.collector-stat{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--soft-shadow)}
+.collector-stat small{display:block;color:var(--muted);font-weight:900;text-transform:uppercase;font-size:10px;margin-bottom:5px}
+.collector-stat strong{font-size:28px;color:var(--dark)}
+.compliance-card{background:#f4fbf0;border:1px solid #cde8c3;border-radius:22px;padding:16px;margin-bottom:14px}
+.compliance-card.pending{background:#fff8df;border-color:#f1d477}
+.compliance-card.rejected{background:#ffecec;border-color:#f2b2b2}
+.collector-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.collector-tabs button{border:1px solid var(--line);background:#fff;border-radius:14px;padding:12px 8px;font-weight:900;color:var(--dark)}
+.collector-tabs button.active{background:var(--dark);color:#fff}
+.earning-row{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:12px 0}
+.earning-row:last-child{border-bottom:0}
+.earning-row strong{color:var(--dark)}
+.collector-rule{background:#fff7df;border:1px solid #f1d477;color:#5b3b00;border-radius:18px;padding:14px;line-height:1.45;font-size:13px;margin:12px 0}
+.collector-job-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="logo-wrap"><img src="/assets/wrs-logo.png" alt="Waste Removal Solutions Ltd"></div>
+    <nav class="side-nav">
+      <button class="nav-item active" onclick="go('dashboard')"><span>⌂</span>Dashboard</button>
+      <button class="nav-item" onclick="go('create')"><span>＋</span>Post a Job</button>
+      <button class="nav-item" onclick="go(role==='collector'?'collectorJobs':'myListings')"><span>▣</span>My Jobs</button>
+      <button class="nav-item" onclick="go('bookings')"><span>☑</span>Bookings</button>
+      <button class="nav-item" onclick="go('account')"><span>♙</span>Profile</button>
+      <button class="nav-item" onclick="go('collectorApply')"><span>✓</span>Collector Apply</button>
+      <button class="nav-item" onclick="go('admin')"><span>⚙</span>Admin</button>
+      <button class="nav-item" onclick="logout()"><span>↪</span>Logout</button>
+    </nav>
+    <div class="safety-card">
+      <div class="shield">🛡</div>
+      <strong>UK Businesses & Residents Only</strong>
+      <p>All listings are restricted to valid UK postcodes. Licensed and approved collectors only.</p>
+      <div class="flag">🇬🇧</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="mobile-logo"><img src="/assets/wrs-logo.png" alt="WRS"></div>
+      <div class="top-links">
+        <button onclick="scrollHow()">How It Works</button>
+        <button onclick="go('collectorApply')">Collectors</button>
+        <button onclick="go('account')">Contact Us</button>
+      </div>
+      <div class="bell">♧</div>
+      <div class="user"><div class="avatar">●</div><div><strong id="topName">John Smith</strong><small id="topRole">Customer</small></div><button class="nav-item" style="height:40px;width:auto;padding:0 8px" onclick="go('account')">⌄</button></div>
+    </header>
+
+    <div class="content">
+      <section id="dashboard" class="screen active">
+        <div class="hero">
+          <div class="hero-copy">
+            <img class="hero-logo" src="/assets/wrs-logo.png" alt="Waste Removal Solutions Ltd">
+            <h1>We load your rubbish!</h1>
+            <p>The professional way to post waste jobs, receive fixed offers and pay securely.</p>
+            <div class="hero-actions">
+              <button class="btn btn-green" onclick="go('create')">Post a Job</button>
+              <button class="btn btn-outline" onclick="scrollHow()">How it Works</button>
+            </div>
+          </div>
+          <div class="hero-art">
+            <div class="truck"><div class="rubbish"></div><div class="cab"></div><div class="skip"></div><div class="w1"></div><div class="w2"></div></div>
+          </div>
+        </div>
+
+        <div class="quick-steps" id="how-top">
+          <div class="quick-step"><div class="quick-icon">✎</div><div><strong>1. Post your job</strong><p>Tell us what waste you need removed and where.</p></div></div>
+          <div class="quick-step"><div class="quick-icon">♙</div><div><strong>2. Receive offers</strong><p>Approved waste carriers send their fixed prices.</p></div></div>
+          <div class="quick-step"><div class="quick-icon">✓</div><div><strong>3. Accept & relax</strong><p>Choose, pay securely and we track compliance.</p></div></div>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><div class="stat-ico">▣</div><div><b id="statActive">3</b><span>Active Jobs</span><a onclick="go('myListings')">View my jobs →</a></div></div>
+          <div class="stat"><div class="stat-ico">◷</div><div><b id="statOffers">1</b><span>Pending Offers</span><a onclick="go('myListings')">View offers →</a></div></div>
+          <div class="stat"><div class="stat-ico">✓</div><div><b id="statDone">2</b><span>Completed Jobs</span><a onclick="go('bookings')">View history →</a></div></div>
+          <div class="stat"><div class="stat-ico">★</div><div><b>20%</b><span>Platform Managed</span><a>WRS protected →</a></div></div>
+        </div>
+
+        <div class="panels">
+          <div class="panel">
+            <div class="panel-head"><h2>Recent Jobs</h2><button class="btn btn-light" onclick="go('myListings')" style="min-height:36px;padding:0 12px">View All</button></div>
+            <div class="job-row"><div class="job-img">🧱</div><div><div class="job-title">Builders Waste <span class="job-status">In Progress</span></div><div class="job-meta">⌖ Birmingham, B12<br>▣ Collection: 22 May 2025</div></div><div class="job-price">£120.00<a>View details →</a></div></div>
+            <div class="job-row"><div class="job-img">🌿</div><div><div class="job-title">Garden Waste <span class="job-status">Completed</span></div><div class="job-meta">⌖ Solihull, B91<br>▣ Collection: 18 May 2025</div></div><div class="job-price">£80.00<a>View details →</a></div></div>
+            <div class="job-row"><div class="job-img">🛋</div><div><div class="job-title">House Clearance <span class="job-status">In Progress</span></div><div class="job-meta">⌖ Coventry, CV3<br>▣ Collection: 25 May 2025</div></div><div class="job-price">£250.00<a>View details →</a></div></div>
+          </div>
+          <div class="panel" id="how-panel">
+            <h2>How It Works</h2>
+            <div class="how-list" style="margin-top:18px">
+              <div class="how-item"><div class="num">1</div><div><strong>Post your job</strong><p>Add details and photos of your waste.</p></div></div>
+              <div class="how-item"><div class="num">2</div><div><strong>Get offers</strong><p>Approved carriers send you fixed prices.</p></div></div>
+              <div class="how-item"><div class="num">3</div><div><strong>Accept & pay</strong><p>Secure payment — WRS holds the funds.</p></div></div>
+              <div class="how-item"><div class="num">4</div><div><strong>We load your rubbish!</strong><p>The collector completes tipping and WTN compliance.</p></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="account" class="screen">
+        <h2 class="title">Account</h2><button class="btn btn-white" style="margin-bottom:12px" onclick="window.location.href='/legal.html'">Legal & Policies</button><p class="sub">Login or register as a customer or approved collector.</p>
+        <div id="loggedOut">
+          <div class="card form-wrap"><h3>Register</h3><input class="input" id="regName" placeholder="Full name"><input class="input" id="regEmail" type="email" placeholder="Email"><input class="input" id="regPhone" placeholder="Phone"><input class="input" id="regPassword" type="password" placeholder="Password"><select class="input" id="regRole"><option value="customer">Customer</option><option value="collector">Collector</option></select><button class="btn btn-green" onclick="register()">Create Account</button></div>
+          <div class="card form-wrap"><h3>Login</h3><input class="input" id="loginEmail" type="email" placeholder="Email"><input class="input" id="loginPassword" type="password" placeholder="Password"><button class="btn btn-dark" onclick="login()">Login</button></div>
+        </div>
+        <div id="loggedIn" class="hidden"><div class="card form-wrap"><h3 id="meName">Logged in</h3><p class="sub" id="meEmail"></p><span class="pill" id="meRole"></span><button class="btn btn-green" style="margin-top:12px" onclick="role==='collector'?go('collectorJobs'):go('create')">Create / View Jobs</button></div></div>
+      </section>
+
+      <section id="create" class="screen">
+        <div class="form-wrap">
+          <h2 class="title">Post a waste job</h2><p class="sub">UK listings only. Add clear photos and details so collectors can quote accurately.</p>
+          <div class="upload"><strong>Upload waste photos/files</strong><p class="sub">Show the full pile and access.</p><input id="listingFiles" type="file" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.csv" capture="environment"><div id="listingPreviews" class="preview-grid"></div></div>
+          <input class="input" id="listingTitle" placeholder="Title e.g. Sofa and bags"><textarea class="input" id="listingDescription" placeholder="Describe the waste, access, parking, stairs..."></textarea><input class="input" id="listingAddress" placeholder="Collection address"><input class="input" id="listingPostcode" placeholder="UK postcode only e.g. HP20 1AA"><div class="grid2"><select class="input" id="listingWasteType"><option>Mixed waste</option><option>Furniture</option><option>Garden waste</option><option>Builder waste</option><option>Appliances</option></select><select class="input" id="listingLoad"><option value="mini">Mini Load</option><option value="small">Small Load</option><option value="medium">Medium Load</option><option value="large">Large Load</option><option value="xlarge">X Large Load</option><option value="xxlarge">XX Large Load</option></select></div><div class="grid2"><input class="input" id="listingDate" type="date"><select class="input" id="listingAccess"><option>Easy access</option><option>Short carry</option><option>Stairs</option><option>Difficult access</option></select></div><label><input id="reusePossible" type="checkbox" checked> Reusable items possible</label><button class="btn btn-green" onclick="createListing()">Post Listing</button>
+        </div>
+      </section>
+
+      <section id="myListings" class="screen"><h2 class="title">My Jobs</h2><p class="sub">Track offers and booking status.</p><div id="myListingsList"></div></section>
+      <section id="collectorJobs" class="screen"><h2 class="title">Available Jobs</h2><p class="sub">Approved collectors can quote for open jobs.</p><div id="collectorJobList"></div></section>
+      <section id="listingDetail" class="screen"><div id="listingDetailBox"></div></section>
+      <section id="offers" class="screen"><h2 class="title">Collector Offers</h2><p class="sub">Choose the best fixed offer and pay securely.</p><div id="offersList"></div></section>
+      <section id="payment" class="screen"><h2 class="title">Secure Payment</h2><p class="sub">Customer pays WRS first. Collector payout happens after completion and compliance.</p><div id="paymentBox" class="card"></div><button class="btn btn-green" onclick="payForAcceptedOffer()">Pay securely with Stripe</button></section>
+      <section id="bookings" class="screen"><h2 class="title">Bookings</h2><p class="sub">Confirmed marketplace waste collections.</p><div id="bookingsList"></div></section>
+
+    
+  <section id="collectorHome" class="screen">
+    <div class="top"><button class="icon-btn" onclick="go('home')">‹</button><div class="logo"><img src="/assets/wrs-logo.png"></div><button class="icon-btn" onclick="go('account')">☰</button></div>
+    <div class="collector-hero">
+      <span class="kicker">Collector portal</span>
+      <h1>Earn with WRS</h1>
+      <p>View nearby jobs, submit fixed bids, complete collections and track your payouts.</p>
+      <button class="btn btn-white" onclick="go('collectorJobs')">View Available Jobs</button>
+    </div>
+    <div id="collectorComplianceBox"></div>
+    <div class="collector-stats">
+      <div class="collector-stat"><small>Available jobs</small><strong id="collectorStatJobs">0</strong></div>
+      <div class="collector-stat"><small>Active jobs</small><strong id="collectorStatActive">0</strong></div>
+      <div class="collector-stat"><small>Awaiting payout</small><strong id="collectorStatPayout">£0</strong></div>
+      <div class="collector-stat"><small>Completed</small><strong id="collectorStatCompleted">0</strong></div>
+    </div>
+    <div class="collector-tabs">
+      <button onclick="go('collectorJobs')">Jobs</button>
+      <button onclick="go('collectorActive')">Active</button>
+      <button onclick="go('collectorEarnings')">Earnings</button>
+    </div>
+    <div class="collector-rule">
+      <strong>Fixed price rule:</strong> Your bid is fixed once accepted and paid. You can only request a price review if the waste is materially different from the listing/photos or access was not disclosed.
+    </div>
+  </section>
+
+  <section id="collectorActive" class="screen">
+    <div class="top"><button class="icon-btn" onclick="go('collectorHome')">‹</button><div class="logo"><img src="/assets/wrs-logo.png"></div><button class="icon-btn" onclick="go('account')">☰</button></div>
+    <h2 class="title">Active jobs</h2>
+    <p class="sub">Complete jobs only after adding tipping/disposal details and generating the WTN.</p>
+    <div id="collectorActiveJobs"></div>
+  </section>
+
+  <section id="collectorEarnings" class="screen">
+    <div class="top"><button class="icon-btn" onclick="go('collectorHome')">‹</button><div class="logo"><img src="/assets/wrs-logo.png"></div><button class="icon-btn" onclick="go('account')">☰</button></div>
+    <h2 class="title">Earnings</h2>
+    <p class="sub">Payouts are released manually by WRS after completion and compliance checks.</p>
+    <div class="card">
+      <div class="earning-row"><span>Available after compliance</span><strong id="earnAwaiting">£0</strong></div>
+      <div class="earning-row"><span>Paid out</span><strong id="earnPaid">£0</strong></div>
+      <div class="earning-row"><span>Completed jobs</span><strong id="earnCompleted">0</strong></div>
+    </div>
+    <div id="collectorPayoutList"></div>
+  </section>
+
+  <section id="collectorApply" class="screen">
+        <div class="form-wrap">
+          <h2 class="title">Join as a collector</h2><p class="sub">Apply to join the WRS marketplace. You must pass compliance checks before bidding.</p>
+          <div class="card"><h3>Compliance checks</h3><p class="sub">Waste carrier licence, insurance, ID/company details and vehicle details required.</p><div class="rule-box"><strong>Fixed price rule</strong>Once accepted, your price is fixed unless waste is materially different from the listing/photos.</div></div>
+          <input class="input" id="collectorName" placeholder="Full name / company name"><input class="input" id="collectorEmail" type="email" placeholder="Email address"><input class="input" id="collectorPhone" placeholder="Phone number"><input class="input" id="collectorCompany" placeholder="Company name"><input class="input" id="collectorWasteLicence" placeholder="Waste carrier licence number"><input class="input" id="collectorInsurance" placeholder="Insurance policy number"><input class="input" id="collectorVehicle" placeholder="Vehicle registration / vehicle type"><textarea class="input" id="collectorAreas" placeholder="Areas covered"></textarea><input class="input" id="collectorPassword" type="password" placeholder="Create password"><div class="upload"><strong>Upload compliance documents</strong><input id="collectorDocs" type="file" multiple accept="image/*,.pdf,.doc,.docx,.txt" capture="environment"><div id="collectorDocPreviews" class="preview-grid"></div></div><label><input id="collectorAgree" type="checkbox"> I confirm these details are accurate.</label><button class="btn btn-green" onclick="applyCollector()">Submit Application</button>
+        </div>
+      </section>
+
+      <section id="collectorPending" class="screen"><h2 class="title">Application submitted</h2><div class="card"><h3>Pending approval</h3><p class="sub">WRS will check your licence, insurance, ID and vehicle details before you can bid.</p></div><button class="btn btn-dark" onclick="go('dashboard')">Back Home</button></section>
+
+      <section id="tipping" class="screen">
+        <div class="form-wrap"><h2 class="title">Tipping location</h2><p class="sub">Required before collector can complete job and before payout.</p><input type="hidden" id="tippingBookingRef"><input class="input" id="tipSiteName" placeholder="Tipping site name"><textarea class="input" id="tipSiteAddress" placeholder="Tipping site address"></textarea><input class="input" id="tipPermit" placeholder="Site permit / licence number"><input class="input" id="tipDateTime" type="datetime-local"><input class="input" id="tipWasteType" placeholder="Waste type accepted"><input class="input" id="tipWeighbridge" placeholder="Weighbridge ticket / reference"><div class="upload"><strong>Upload tipping evidence</strong><input id="tippingEvidence" type="file" multiple accept="image/*,.pdf,.doc,.docx,.txt" capture="environment"><div id="tippingEvidencePreviews" class="preview-grid"></div></div><label><input id="tipConfirmed" type="checkbox"> I confirm the waste was taken to this location.</label><button class="btn btn-green" onclick="saveTippingLocation()">Save & Generate WTN</button></div>
+      </section>
+
+      <section id="admin" class="screen"><h2 class="title">Admin</h2><p class="sub">Manage marketplace bookings and payouts.</p><input class="input" id="adminKey" placeholder="Admin key"><button class="btn btn-dark" onclick="loadAdmin()">Load admin data</button><button class="btn btn-green" style="margin-top:10px" onclick="window.open('/admin.html','_blank')">Open Full Admin Portal</button><div id="adminOut" class="admin-table"></div></section>
+      <div class="footer">© 2025 Waste Removal Solutions Ltd. All rights reserved.</div>
+    </div>
+  </main>
+</div>
+
+<nav class="bottom-mobile">
+  <button onclick="go('dashboard')" id="nav-dashboard" class="active"><span>⌂</span>Home</button>
+  <button onclick="go(role==='collector'?'collectorJobs':'myListings')" id="nav-listings"><span>▣</span>Jobs</button>
+  <button onclick="go('create')" id="nav-create"><span>＋</span>Post</button>
+  <button onclick="go('bookings')" id="nav-bookings"><span>✅</span>Bookings</button>
+  <button onclick="go('account')" id="nav-account"><span>♙</span>Account</button>
+</nav>
+<div style="text-align:center;font-size:12px;margin:18px 0 96px"><a href="/legal.html" style="color:#063f22;font-weight:900">View Legal Policies</a></div><div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
