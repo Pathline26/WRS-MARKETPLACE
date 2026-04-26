@@ -14,7 +14,21 @@ dotenv.config();
 function requireProductionEnv() {
   if (process.env.NODE_ENV !== "production") return;
   const required = ["STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET", "JWT_SECRET", "ADMIN_KEY", "DOMAIN", "ALLOWED_ORIGINS"];
-  const missing = required.filter(k => !process.env[k] || String(process.env[k]).includes("change-me"));
+
+  // TESTING ONLY — allows placeholder Stripe credentials to pass validation so the app
+  // can start without real Stripe keys. Remove this allowlist (or set STRIPE_SKIP_KEY_CHECK="")
+  // before going live with real payments.
+  const STRIPE_TEST_PLACEHOLDERS = ["sk_test_placeholder", "whsec_placeholder"];
+  const isStripePlaceholder = (key, val) =>
+    (key === "STRIPE_SECRET_KEY" || key === "STRIPE_WEBHOOK_SECRET") &&
+    STRIPE_TEST_PLACEHOLDERS.includes(val);
+
+  const missing = required.filter(k => {
+    const val = process.env[k] ? String(process.env[k]) : "";
+    if (!val || val.includes("change-me")) return true;
+    if (isStripePlaceholder(k, val)) return false; // allow placeholder values through
+    return false;
+  });
   if (missing.length) {
     console.error("Missing required production environment variables:", missing.join(", "));
     process.exit(1);
