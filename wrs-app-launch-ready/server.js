@@ -26,6 +26,30 @@ function requireProductionEnv() {
 }
 requireProductionEnv();
 
+const stripeConfigured = !!(
+  process.env.STRIPE_SECRET_KEY &&
+  !String(process.env.STRIPE_SECRET_KEY).includes("change-me") &&
+  process.env.STRIPE_WEBHOOK_SECRET &&
+  !String(process.env.STRIPE_WEBHOOK_SECRET).includes("change-me")
+);
+
+if (!stripeConfigured && process.env.NODE_ENV !== "production") {
+  console.warn(
+    "[WRS] WARNING: Stripe keys are not configured (STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET). " +
+    "Payment endpoints will return 503. Set these variables to enable payments."
+  );
+}
+
+function requireStripe(req, res, next) {
+  if (!stripeConfigured) {
+    return res.status(503).json({
+      error: "Payments not configured",
+      message: "Stripe keys are not configured. Please set STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET to enable payments."
+    });
+  }
+  next();
+}
+
 
 const app = express();
 
@@ -823,7 +847,7 @@ app.get("/api/listings/:id/offers", authRequired, (req, res) => {
   res.json({ listing, offers: listing.offers });
 });
 
-app.post("/api/listings/:id/offers/:offerId/accept", authRequired, async (req, res) => {
+app.post("/api/listings/:id/offers/:offerId/accept", authRequired, requireStripe, async (req, res) => {
   const listings = readJson("listings.json", []);
   const listing = listings.find(l => l.id === req.params.id);
   if (!listing) return res.status(404).json({ error: "Listing not found" });
@@ -1820,7 +1844,7 @@ app.get("/api/bookings/:bookingRef/wtn", authRequired, (req, res) => {
   res.send(note.html);
 });
 
-app.post("/api/stripe-webhook", async (req, res) => {
+app.post("/api/stripe-webhook", requireStripe, async (req, res) => {
   const sig = req.headers["stripe-signature"];
   const secret = process.env.STRIPE_WEBHOOK_SECRET;
   let event;
